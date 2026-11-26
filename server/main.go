@@ -59,6 +59,7 @@ type Config struct {
 	PrinterNetwork        string
 	ReleaseFeed           string
 	ReleaseToken          string
+	ShareDir              string
 	PrinterStore          *printerStore
 	Options               *cachedResponse
 	Engine                EngineBuild
@@ -213,6 +214,7 @@ func parseConfig(flags *flag.FlagSet, args []string) Config {
 	c.LiveMemoryMB = envInt("ORCA_WEB_LIVE_MEMORY_MB", 4096)
 	c.ResultCacheMB = int((int64(envInt("ORCA_WEB_RESULT_CACHE_BYTES", 512<<20)) + 1<<20 - 1) >> 20)
 	c.JobMemoryMB = envInt("ORCA_WEB_JOB_MEMORY_MB", 0)
+	flags.StringVar(&c.ShareDir, "share-dir", env("ORCA_WEB_SHARE_DIR", ""), "server folder the browser may open files from and save files to; empty disables (ORCA_WEB_SHARE_DIR)")
 	proxies := flags.String("trusted-proxies", env("ORCA_WEB_TRUSTED_PROXIES", ""), "comma-separated trusted proxy CIDRs (ORCA_WEB_TRUSTED_PROXIES)")
 	allowedHosts := flags.String("allowed-hosts", env("ORCA_WEB_ALLOWED_HOSTS", ""), "comma-separated host names accepted in Host and Origin headers (ORCA_WEB_ALLOWED_HOSTS)")
 	if err := flags.Parse(args); err != nil {
@@ -259,7 +261,7 @@ func parseConfig(flags *flag.FlagSet, args []string) Config {
 			*p = abs
 		}
 	}
-	for _, p := range []*string{&c.SupportFinsNode, &c.SupportFinsCLI} {
+	for _, p := range []*string{&c.SupportFinsNode, &c.SupportFinsCLI, &c.ShareDir} {
 		if *p != "" {
 			if abs, err := filepath.Abs(*p); err == nil {
 				*p = abs
@@ -366,6 +368,12 @@ func main() {
 	listener, err := net.Listen("tcp", cfg.Listen)
 	if err != nil {
 		log.Fatal(err)
+	}
+	if cfg.ShareDir != "" {
+		if st, err := os.Stat(cfg.ShareDir); err != nil || !st.IsDir() {
+			log.Fatalf("shared folder %s is not a directory", cfg.ShareDir)
+		}
+		log.Printf("shared folder: %s", cfg.ShareDir)
 	}
 	jobs, catalog, err := startService(&cfg)
 	if err != nil {

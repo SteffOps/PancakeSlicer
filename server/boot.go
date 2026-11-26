@@ -32,6 +32,7 @@ type bootShape struct {
 	Connections    *statusSnapshot `json:"connections,omitempty"`
 	Resume         string          `json:"resume,omitempty"`
 	Tab            string          `json:"tab,omitempty"`
+	Share          bool            `json:"share,omitempty"`
 }
 
 type bootPicker struct {
@@ -114,6 +115,7 @@ func (s *Server) bootShape(project string) *bootShape {
 		snap := s.snapshot()
 		out.Connections = &snap
 	}
+	out.Share = s.cfg.ShareDir != ""
 	for _, p := range d.Projects {
 		if !p.Archived && p.Record != nil {
 			out.Projects++
