@@ -60,7 +60,7 @@ func sharePath(p string) (string, bool) {
 	return filepath.Clean(p), true
 }
 
-func (s *Server) shareRoutes(mux *http.ServeMux) {
+func (s *Server) shareRoutes(mux router) {
 	if s.cfg.ShareDir == "" {
 		return
 	}
@@ -71,11 +71,6 @@ func (s *Server) shareRoutes(mux *http.ServeMux) {
 }
 
 func (s *Server) shareBase(w http.ResponseWriter, r *http.Request) string {
-	if s.cfg.BearerToken != "" && !s.authorized(r) {
-		w.Header().Set("WWW-Authenticate", "Bearer")
-		fail(w, 401, "access_token_required")
-		return ""
-	}
 	base, err := filepath.EvalSymlinks(s.cfg.ShareDir)
 	if err != nil {
 		fail(w, 503, "share_unavailable", err.Error())
