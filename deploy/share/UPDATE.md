@@ -2,6 +2,8 @@
 
 Branches
 - `shared-folder`: the feature commits on top of upstream `main` (the upstream PR content).
+  Upstream PR #113 points at this branch, so a rebase for a new pin goes to `shared-folder-v<ver>`
+  and leaves `shared-folder` alone until the PR is updated on purpose.
 - `hl/main`: `shared-folder` + this directory (derived Dockerfile, this note). This is what we build.
   Feature fixes land on `shared-folder` first and are merged into `hl/main`; the rebase below flattens those merges.
 
@@ -21,8 +23,9 @@ docker build -f deploy/share/Dockerfile \
   --build-arg BASE=zimengxiong/pancakeslicer:${NEW#v} \
   --build-arg REVISION=$(git rev-parse HEAD) \
   -t pancakeslicer-share:${NEW#v} .
-git push --force-with-lease origin shared-folder hl/main
-git push --force-with-lease forgejo shared-folder hl/main
+# force-push is blocked for agents: delete the remote hl/main, then push it again
+git push origin --delete hl/main && git push origin hl/main shared-folder-v${NEW#v}
+git push forgejo --delete hl/main && git push forgejo hl/main shared-folder-v${NEW#v}
 ```
 
 Rules

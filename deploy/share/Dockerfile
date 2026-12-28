@@ -3,21 +3,21 @@
 # over an unmodified upstream release image, so the qualified engine stays untouched.
 #
 #   docker build -f deploy/share/Dockerfile \
-#     --build-arg BASE=zimengxiong/pancakeslicer:0.5.6 \
+#     --build-arg BASE=zimengxiong/pancakeslicer:0.6.5 \
 #     --build-arg REVISION=$(git rev-parse HEAD) \
-#     -t pancakeslicer-share:0.5.6 .
+#     -t pancakeslicer-share:0.6.5 .
 #
 # Run with the folder mounted and ORCA_WEB_SHARE_DIR pointing at it, e.g.
 #   -v /mnt/nas/3d:/share -e ORCA_WEB_SHARE_DIR=/share
-ARG BASE=zimengxiong/pancakeslicer:0.5.6
+ARG BASE=zimengxiong/pancakeslicer:0.6.5
 
 FROM ${BASE} AS base
 
-FROM golang:1.27.2 AS server
+FROM golang:1.27.5 AS server
 WORKDIR /src/server
 COPY server/ ./
 ARG REVISION=unknown
-RUN CGO_ENABLED=0 go build -trimpath -mod=vendor \
+RUN CGO_ENABLED=0 GOTOOLCHAIN=local go build -trimpath -mod=vendor \
       -ldflags "-s -w -X main.buildRevision=${REVISION}" \
       -o /out/orca-webapp-server .
 
